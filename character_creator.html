@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나만의 캐릭터 제작소 | 합계 300 스탯</title>
+    <style>
+        /* 캐릭터 제작소 CSS: 생략 (이전 코드를 사용하세요) */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 0; line-height: 1.6; }
+        a { color: #3498db; text-decoration: none; transition: color 0.3s; }
+        a:hover { color: #2980b9; }
+        .header { background-color: #2c3e50; color: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); }
+        .logo a { font-size: 1.8em; font-weight: bold; color: white; text-decoration: none; }
+        .main-nav a { color: white; margin-left: 25px; font-weight: 500; }
+        .creation-container { max-width: 1000px; margin: 40px auto; padding: 30px; background-color: white; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); text-align: center; }
+        h1 { color: #e74c3c; margin-bottom: 5px; font-size: 2em; }
+        .image-section { display: flex; flex-direction: column; align-items: center; border-right: 1px solid #eee; padding-right: 20px; }
+        .content-main-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; margin-top: 30px; }
+        .image-preview { width: 250px; height: 250px; border: 3px dashed #3498db; border-radius: 8px; margin-bottom: 15px; overflow: hidden; display: flex; justify-content: center; align-items: center; background-color: #ecf0f1;}
+        .image-controls { display: flex; gap: 10px; margin-bottom: 20px; }
+        #promptInput { padding: 8px; border: 1px solid #ccc; border-radius: 5px; width: 100%; margin-top: 10px; box-sizing: border-box; }
+        .btn-upload { display: inline-block; background-color: #3498db; color: white; padding: 10px 20px; border-radius: 5px; cursor: pointer; transition: background-color 0.3s; margin-bottom: 10px; }
+        .btn-generate { background-color: #e74c3c; }
+        .stats-summary { background-color: #ecf0f1; padding: 15px; border-radius: 8px; margin-bottom: 30px; font-size: 1.2em; border: 1px solid #ddd; text-align: center; }
+        .stats-input-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .action-buttons button, .action-buttons a { padding: 15px 30px; font-size: 1.1em; border: none; border-radius: 5px; cursor: pointer; margin: 0 10px; transition: background-color 0.3s; }
+        .btn-primary { background-color: #2ecc71; color: white; }
+        .btn-primary:disabled { background-color: #bdc3c7; cursor: not-allowed; opacity: 0.7; }
+        .btn-secondary { background-color: #95a5a6; color: white; text-decoration: none; display: inline-block; }
+        .skill-item input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        @media (max-width: 850px) { .content-main-grid { grid-template-columns: 1fr; } .image-section { border-right: none; padding-right: 0; } }
+        /* ... (기존 CSS 유지) ... */
+        .header { 
+            /* 기존 스타일: background-color: #2c3e50; color: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); */
+            display: flex; /* 요소들을 한 줄에 배치 */
+            justify-content: space-between; /* 양 끝 정렬 */
+            align-items: center; /* 수직 중앙 정렬 */
+            padding: 15px 40px; 
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); /* 그림자 강화 */
+        }
+
+        /* [추가] 사용자 상태 표시 영역 (.auth-status) 스타일 */
+        .auth-status a {
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 6px;
+            background-color: #bd93f9; /* 로그인 버튼 배경색 */
+            color: #1a1a2e;
+            transition: background-color 0.3s;
+            margin-left: 10px; /* 버튼 간격 */
+        }
+        .auth-status a:hover {
+            background-color: #ff79c6;
+            color: #1a1a2e;
+        }
+        /* [추가] 사용자 이름 스타일 (로그인 상태) */
+        .auth-status span.username {
+            color: #f1fa8c; /* 사용자 이름 색상 */
+            font-size: 1.1em;
+            padding-right: 15px; 
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo"><a href="index.html">전략가의 전장 ♟️</a></div>
+        
+        <nav class="auth-status">
+            <a href="gallery.html">갤러리</a>
+            <a id="authLink" href="login.html" style="margin-left: 15px;">로그인</a>
+        </nav>
+    </header>
+
+    <main id="create" class="creation-container">
+        <h1>나만의 영웅 만들기 ✨ (종합 능력치 300)</h1>
+        <p class="description">**공격, 방어, 속력, HP** 스탯의 합계가 **300**이 되도록 분배하고 스킬을 등록하세요!</p>
+        <input type="text" id="charName" placeholder="캐릭터 이름 (필수)" maxlength="20">
+
+        <div class="content-main-grid">
+            <div class="image-section">
+                <h2>🖼️ 캐릭터 이미지</h2>
+                <div class="image-preview" id="imagePreview"></div>
+                <input type="text" id="promptInput" placeholder="생성할 이미지 설명을 입력하세요">
+                <div class="image-controls">
+                    <button class="btn-upload btn-generate" onclick="alert('AI 이미지 생성 요청을 백엔드로 보냅니다!')">AI 이미지 생성</button>
+                    <input type="file" id="charImage" accept="image/*" onchange="previewImage(event)">
+                    <label for="charImage" class="btn-upload">사진 파일 업로드</label>
+                </div>
+                <section class="skill-section">
+                    <h2>💥 스킬 등록 (4개)</h2>
+                    <div class="skill-item"><label for="skill1">스킬 1</label><input type="text" id="skill1" maxlength="30" placeholder="스킬 이름"></div>
+                    <div class="skill-item"><label for="skill2">스킬 2</label><input type="text" id="skill2" maxlength="30" placeholder="스킬 이름"></div>
+                    <div class="skill-item"><label for="skill3">스킬 3</label><input type="text" id="skill3" maxlength="30" placeholder="스킬 이름"></div>
+                    <div class="skill-item"><label for="skill4">스킬 4</label><input type="text" id="skill4" maxlength="30" placeholder="스킬 이름"></div>
+                </section>
+            </div>
+
+            <div class="stats-section">
+                <h2>📊 능력치 분배</h2>
+                <div class="stats-summary">
+                    <p>남은 스탯: <span id="remainingStats" class="stat-highlight">300</span> / 총합: <span id="totalStats">0</span></p>
+                </div>
+                <div class="stats-input-grid">
+                    <div class="stat-item"><label for="attack">🗡️ 공격력</label><input type="number" id="attack" min="0" max="300" value="0" data-stat="attack"></div>
+                    <div class="stat-item"><label for="defense">🛡️ 방어력</label><input type="number" id="defense" min="0" max="300" value="0" data-stat="defense"></div>
+                    <div class="stat-item"><label for="speed">⚡ 속력</label><input type="number" id="speed" min="0" max="300" value="0" data-stat="speed"></div>
+                    <div class="stat-item"><label for="hp">❤️ HP</label><input type="number" id="hp" min="0" max="300" value="0" data-stat="hp"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn-primary" id="saveButton" disabled>캐릭터 저장 및 등록</button>
+            <a href="index.html" class="btn-secondary">메인으로 돌아가기</a>
+        </div>
+    </main>
+    <footer class="footer"><p>&copy; 2025 Hero Factory. All rights reserved.</p></footer>
+
+    <script>
+        // --------------------------------------------------------------------
+        // [1] 인증 및 사용자 상태 업데이트 로직 (필수)
+        // --------------------------------------------------------------------
+        const updateAuthStatus = () => {
+            const authLink = document.getElementById('authLink');
+            const authToken = localStorage.getItem('authToken');
+            const username = localStorage.getItem('username');
+
+            if (authLink) {
+                if (authToken && username) {
+                    // 로그인 상태: 사용자 이름과 로그아웃 버튼 표시
+                    const logoutButton = document.createElement('a');
+                    logoutButton.href = '#';
+                    logoutButton.textContent = '로그아웃';
+                    logoutButton.style.backgroundColor = '#ff5555';
+                    
+                    logoutButton.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        localStorage.removeItem('authToken');
+                        localStorage.removeItem('username');
+                        alert('로그아웃 되었습니다.');
+                        window.location.href = 'index.html'; 
+                    });
+                    
+                    const usernameSpan = document.createElement('span');
+                    usernameSpan.className = 'username';
+                    usernameSpan.textContent = `${username} 님`;
+
+                    const authStatusNav = authLink.parentNode;
+                    
+                    // 기존 '로그인' 링크를 DOM에서 제거
+                    authStatusNav.removeChild(authLink); 
+                    
+                    // 갤러리 링크 다음에 사용자 이름과 로그아웃 버튼 추가 (간격 유지를 위해)
+                    const spacerLink = document.createElement('a');
+                    spacerLink.style.marginLeft = '15px'; 
+                    spacerLink.innerHTML = '';
+                    
+                    authStatusNav.appendChild(spacerLink); 
+                    authStatusNav.appendChild(usernameSpan);
+                    authStatusNav.appendChild(logoutButton);
+                    
+                    return true; // 로그인 성공
+                    
+                } else {
+                    // 🚨 로그아웃 상태: 접근 차단 및 강제 이동
+                    alert("캐릭터를 생성하려면 로그인해야 합니다."); 
+                    window.location.href = 'login.html'; 
+                    return false; // 로그인 실패 (강제 이동)
+                }
+            }
+            return false; // authLink가 없거나 오류
+        };
+        
+        // --------------------------------------------------------------------
+        // [2] 스탯 분배 로직 (기존 함수)
+        // --------------------------------------------------------------------
+        const statInputs = document.querySelectorAll('.stats-input-grid input[type="number"]');
+        const remainingStatsSpan = document.getElementById('remainingStats');
+        const totalStatsSpan = document.getElementById('totalStats');
+        const saveButton = document.getElementById('saveButton');
+        const MAX_TOTAL = 300; 
+
+        function updateStats(event) {
+            let total = 0;
+            statInputs.forEach(input => {
+                const value = parseInt(input.value) || 0;
+                const finalValue = Math.max(0, value); 
+                input.value = finalValue;
+                total += finalValue;
+            });
+            
+            // 300 초과 방지 로직
+            if (total > MAX_TOTAL && event && event.target) {
+                const lastInput = event.target;
+                const currentValue = parseInt(lastInput.value) || 0;
+                const previousTotal = total - currentValue;
+                const maxValue = MAX_TOTAL - previousTotal;
+                lastInput.value = Math.max(0, maxValue);
+                
+                // 값 조정 후 총합 다시 계산
+                total = 0;
+                statInputs.forEach(input => { total += parseInt(input.value) || 0; });
+            }
+            
+            const remaining = MAX_TOTAL - total;
+            remainingStatsSpan.textContent = remaining;
+            totalStatsSpan.textContent = total;
+            
+            // 색상 및 저장 버튼 활성화 조건
+            remainingStatsSpan.style.color = remaining === 0 ? '#2ecc71' : '#e74c3c';
+            saveButton.disabled = total !== MAX_TOTAL;
+        }
+
+        // --------------------------------------------------------------------
+        // [3] 이미지 미리보기 로직 (기존 함수)
+        // --------------------------------------------------------------------
+        function previewImage(event) {
+            const preview = document.getElementById('imagePreview');
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) { preview.innerHTML = `<img src="${e.target.result}" alt="Character Preview" style="width: 100%; height: 100%; object-fit: cover;">`; }
+                reader.readAsDataURL(file);
+            } else { preview.innerHTML = ''; }
+        }
+
+// --------------------------------------------------------------------
+    // [4] DOM 로드 시 실행 (Initialization)
+    // --------------------------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // ... (인증, 스탯 로직 연결 등 기존 코드 유지) ...
+
+            // 4. 캐릭터 저장 버튼 이벤트 리스너 (수정)
+            saveButton.addEventListener('click', async () => {
+                const charData = collectCharacterData();
+                const imageFile = getCharacterImageFile();
+                const authToken = localStorage.getItem('authToken');
+
+                if (!charData || !authToken) return; // 데이터 수집 실패 또는 토큰 없음
+
+                if (!charData.name) {
+                    alert("캐릭터 이름을 입력해주세요.");
+                    return;
+                }
+
+                if (!imageFile) {
+                    alert("캐릭터 이미지를 업로드해주세요.");
+                    return;
+                }
+
+                // 폼 데이터 객체 생성 및 데이터 추가 (파일 포함 전송)
+                const formData = new FormData();
+                formData.append('image', imageFile);
+                formData.append('data', JSON.stringify(charData)); // 나머지 JSON 데이터를 문자열로 변환하여 추가
+
+                saveButton.disabled = true;
+                saveButton.textContent = '저장 중...';
+
+                try {
+                    const response = await fetch(`${BASE_URL}/characters`, {
+                        method: 'POST',
+                        headers: {
+                            // FormData 사용 시 Content-Type은 설정하지 않습니다. (자동 설정됨)
+                            'Authorization': `Bearer ${authToken}` // 인증 토큰 전송
+                        },
+                        body: formData // FormData 객체를 본문으로 전송
+                    });
+                    
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        alert(`✅ 캐릭터 '${charData.name}'이(가) 성공적으로 등록되었습니다!`);
+                        window.location.href = 'gallery.html'; // 갤러리로 이동
+                    } else {
+                        alert(`저장 실패: ${result.message || '서버 오류가 발생했습니다.'}`);
+                    }
+
+                } catch (error) {
+                    console.error("통신 오류:", error);
+                    alert('🚨 서버 연결에 문제가 발생했습니다. (서버 실행 상태 확인)');
+                } finally {
+                    saveButton.disabled = (Object.values(charData.stats).reduce((sum, val) => sum + val, 0) !== 300); // 저장 버튼 상태 복구
+                    saveButton.textContent = '캐릭터 저장 및 등록';
+                }
+            });
+        });
+        
+        const BASE_URL = 'http://localhost:3000/api'; // 서버 주소 재확인
+
+        // 이미지 데이터를 FormData로 변환하는 함수 (파일 업로드가 있을 경우)
+        function getCharacterImageFile() {
+            const fileInput = document.getElementById('charImage');
+            return fileInput.files[0];
+        }
+
+        // 모든 입력 데이터를 수집하여 JSON 객체로 만드는 함수
+        function collectCharacterData() {
+            const username = localStorage.getItem('username');
+            
+            if (!username) {
+                alert("사용자 정보가 없습니다. 다시 로그인 해주세요.");
+                window.location.href = 'login.html';
+                return null;
+            }
+
+            // 스탯 수집
+            const stats = {
+                attack: parseInt(document.getElementById('attack').value) || 0,
+                defense: parseInt(document.getElementById('defense').value) || 0,
+                speed: parseInt(document.getElementById('speed').value) || 0,
+                hp: parseInt(document.getElementById('hp').value) || 0,
+            };
+            
+            // 스킬 수집
+            const skills = [
+                document.getElementById('skill1').value.trim(),
+                document.getElementById('skill2').value.trim(),
+                document.getElementById('skill3').value.trim(),
+                document.getElementById('skill4').value.trim()
+            ].filter(s => s.length > 0); // 빈 스킬은 제외
+
+            // 총 스탯 합계가 300인지 다시 한번 확인
+            const totalStats = Object.values(stats).reduce((sum, val) => sum + val, 0);
+            
+            if (totalStats !== 300) {
+                alert(`스탯 총합이 ${totalStats}입니다. 300을 맞춰주세요.`);
+                return null;
+            }
+            
+            return {
+                creator: username,
+                name: document.getElementById('charName').value.trim(),
+                stats: stats,
+                skills: skills,
+                // (주의: 이미지 데이터는 FormData로 별도 처리하거나 Base64로 인코딩해야 합니다.)
+            };
+        }
+    </script>
+</body>
+</html>

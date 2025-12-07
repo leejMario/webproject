@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전략가의 전장 | 1:1 턴제 배틀</title>
+    <style>
+        /* 메인 페이지 CSS: 다크 모드, 전략 테마 */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a2e; color: #e0e0e0; margin: 0; padding: 0; line-height: 1.6; scroll-behavior: smooth; }
+        a { color: #8be9fd; text-decoration: none; transition: color 0.3s; }
+        a:hover { color: #f1fa8c; text-decoration: none; }
+        button { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: background-color 0.3s, transform 0.2s; text-transform: uppercase; }
+        button:hover { transform: translateY(-2px); }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 50px; background-color: #162447; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.8em; font-weight: 900; color: #ff79c6; letter-spacing: 1px; }
+        .main-nav ul { list-style: none; display: flex; gap: 30px; padding: 0; margin: 0; }
+        .main-nav a { color: #e0e0e0; font-weight: 500; }
+        .btn-login { background-color: #444a66; color: #e0e0e0; }
+        .btn-login:hover { background-color: #555c7a; }
+        .hero-section { text-align: center; padding: 120px 20px; background-color: #1a1a2e; background-image: radial-gradient(circle, rgba(70, 70, 100, 0.2) 1px, transparent 1px); background-size: 20px 20px; border-bottom: 5px solid #ffb86c; }
+        .hero-section h1 { font-size: 3.5em; margin-bottom: 15px; color: #bd93f9; text-shadow: 0 0 10px rgba(189, 147, 249, 0.5); }
+        .hero-section p { font-size: 1.3em; margin-bottom: 40px; color: #cccccc; }
+        .cta-group { display: flex; justify-content: center; gap: 20px; }
+        .btn-primary { background-color: #50fa7b; color: #1a1a2e; font-size: 1.4em; padding: 18px 35px; box-shadow: 0 0 15px rgba(80, 250, 123, 0.7); }
+        .btn-primary:hover { background-color: #3bbf5d; box-shadow: 0 0 20px rgba(80, 250, 123, 1); }
+        .btn-secondary { background-color: #44475a; color: #e0e0e0; font-size: 1.1em; padding: 18px 35px; border-radius: 5px; }
+        .btn-secondary:hover { background-color: #6272a4; }
+        .content-wrapper { max-width: 1280px; margin: 60px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+        .info-section { background-color: #282a36; padding: 30px; border-radius: 12px; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4); }
+        .info-section h2 { color: #ff79c6; border-bottom: 2px solid #44475a; padding-bottom: 12px; margin-top: 0; font-size: 1.8em; font-weight: 600; }
+        .btn-more-creator { display: block; margin-top: 20px; text-align: center; padding: 10px; background-color: #bd93f9; color: #1a1a2e; font-weight: bold; border-radius: 5px; text-decoration: none; transition: background-color 0.3s;}
+        .btn-more-creator:hover { background-color: #a476e8; }
+        .btn-more-ranking { display: block; margin-top: 20px; text-align: center; padding: 10px; background-color: #44475a; border-radius: 5px; color: #e0e0e0; text-decoration: none; }
+        .footer { text-align: center; padding: 30px; background-color: #162447; margin-top: 60px; font-size: 0.9em; color: #999; }
+        .live-match-list { display: flex; flex-direction: column; gap: 18px; }
+        .match-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; font-size: 1.1em; }
+        .ranking-list { list-style: none; padding: 0; }
+        .ranking-list li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #44475a; font-weight: 500; }
+        .post-card { background-color: #383a59; padding: 18px; border-radius: 8px; border-left: 5px solid #bd93f9; }
+        .btn-more-community { display: block; margin-top: 20px; text-align: center; padding: 10px; background-color: #44475a; border-radius: 5px; color: #e0e0e0; text-decoration: none; }
+        @media (max-width: 900px) { .content-wrapper { grid-template-columns: 1fr; } .main-nav { display: none; } .btn-primary, .btn-secondary { width: 80%; margin: 0 auto; padding: 15px; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo"><a href="index.html">전략가의 전장 ♟️</a></div>
+        
+        <nav class="auth-status">
+            <a href="character_creator.html">캐릭터 생성</a>
+            <a href="gallery.html" style="margin-left: 15px;">갤러리</a>
+            <a id="authLink" href="login.html" style="margin-left: 15px;">로그인</a>
+        </nav>
+    </header>
+    <style>
+        /* 기존 CSS에 헤더 정렬을 위한 스타일 추가 */
+        .header { 
+            display: flex; /* 요소들을 한 줄에 배치 */
+            justify-content: space-between; /* 양 끝 정렬 */
+            align-items: center; /* 수직 중앙 정렬 */
+            /* ... 기존 스타일 유지 ... */
+            background-color: #162447; 
+            padding: 15px 40px; 
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        .auth-status a {
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 5px;
+            background-color: #bd93f9; /* 로그인 버튼 배경색 */
+            color: #1a1a2e;
+            transition: background-color 0.3s;
+        }
+        .auth-status a:hover {
+            background-color: #ff79c6;
+            color: #1a1a2e;
+        }
+        /* 사용자 이름 스타일 (로그인 상태) */
+        .auth-status span.username {
+            color: #f1fa8c; /* 사용자 이름 색상 */
+            font-size: 1.1em;
+            padding-right: 15px;
+        }
+    </style>
+
+    <section class="hero-section">
+        <h1>한 수의 차이가 승패를 가른다</h1>
+        <p>당신의 지능과 전략을 시험해 보세요. 지금 바로 상대를 찾아 대전에 참여하세요.</p>
+        <div class="cta-group">
+            <a href="lobby.html" style="text-decoration:none;"><button class="btn-primary btn-match">즉시 대전 시작 🚀</button></a> 
+            <a href="character_creator.html" class="btn-secondary" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">나만의 영웅 만들기</a>
+        </div>
+    </section>
+
+    <main class="content-wrapper">
+        <section id="match" class="info-section live-matches">
+            <h2>🔥 실시간 배틀 관전</h2>
+            <div class="live-match-list">
+                <div class="match-item"><span>👑 Lv.99 천재_게이머 vs Lv.95 무패신화</span><button class="btn-watch">관전하기</button></div>
+                <div class="match-item"><span>Lv.52 초보전략 vs Lv.55 도전가</span><button class="btn-watch">관전하기</button></div>
+            </div>
+            <a href="character_creator.html" class="btn-more-creator">나만의 영웅 만들러 가기!</a>
+        </section>
+        <section id="ranking" class="info-section leaderboard-preview">
+            <h2>🏆 최고 전략가 랭킹 (TOP 5)</h2>
+            <ol class="ranking-list">
+                <li><span>1위. 천재_게이머</span> <span class="rank-score">ELO 2850</span></li>
+                <li><span>2위. 무패신화</span> <span class="rank-score">ELO 2790</span></li>
+                <li><span>3위. 전술마법사</span> <span class="rank-score">ELO 2688</span></li>
+            </ol>
+            <a href="/ranking" class="btn-more-ranking">전체 랭킹 보기</a>
+        </section>
+        <section id="community" class="info-section community-highlight">
+            <h2>📰 전략 공유 및 리플레이</h2>
+            <div class="post-grid">
+                <div class="post-card"><h3>[공략] 선공 유닛 배치 가이드 (🔥인기)</h3><p>이번 시즌 메타에 최적화된 초기 전략을 소개합니다. ...</p></div>
+                <div class="post-card"><h3>[리플레이] 5턴 만에 끝난 완벽한 승리!</h3><p>상대방의 허점을 파고든 치명적인 콤보를 확인하세요. ...</p></div>
+            </div>
+            <a href="/community" class="btn-more-community">커뮤니티 이동</a>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 전략가의 전장. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // --- 1. updateAuthStatus 함수 정의 ---
+        const updateAuthStatus = () => {
+            const authLink = document.getElementById('authLink');
+            const authToken = localStorage.getItem('authToken');
+            const username = localStorage.getItem('username');
+
+            if (authLink) {
+                if (authToken && username) {
+                    // 로그인 상태: 사용자 이름과 로그아웃 버튼 표시
+                    const logoutButton = document.createElement('a');
+                    logoutButton.href = '#';
+                    logoutButton.textContent = '로그아웃';
+                    logoutButton.style.backgroundColor = '#ff5555';
+                    
+                    logoutButton.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        localStorage.removeItem('authToken');
+                        localStorage.removeItem('username');
+                        alert('로그아웃 되었습니다.');
+                        window.location.href = 'index.html'; 
+                    });
+                    
+                    const usernameSpan = document.createElement('span');
+                    usernameSpan.className = 'username';
+                    usernameSpan.textContent = `${username} 님`;
+
+                    // 기존 '로그인' 링크를 제거하고 대체
+                    // authLink의 부모 노드에 있는 모든 링크를 삭제하지 않도록,
+                    // authLink를 대체하는 방식으로 코드를 수정하여 기존 메뉴(캐릭터 생성, 갤러리)를 유지합니다.
+                    
+                    // ⚠️ 기존 authLink를 사용자 이름과 로그아웃 버튼으로 대체하는 로직
+                    const authStatusNav = authLink.parentNode;
+                    
+                    // 기존 '로그인' 링크를 DOM에서 제거
+                    authStatusNav.removeChild(authLink); 
+                    
+                    // 사용자 이름과 로그아웃 버튼을 추가
+                    // (스타일 유지를 위해 margin-left를 가진 빈 앵커 태그로 간격을 유지합니다)
+                    const spacerLink = document.createElement('a');
+                    spacerLink.style.marginLeft = '15px'; // HTML에서 설정한 간격 유지
+                    spacerLink.innerHTML = ''; // 빈 링크
+                    
+                    authStatusNav.appendChild(spacerLink); // 간격 확보
+                    authStatusNav.appendChild(usernameSpan);
+                    authStatusNav.appendChild(logoutButton);
+                    
+                } else {
+                    // 로그아웃 상태: '로그인' 링크 유지 (기본 HTML로 이미 설정됨)
+                    authLink.textContent = '로그인';
+                    authLink.href = 'login.html';
+                }
+            }
+        };
+
+        // --- 2. 페이지 로드 시 함수 호출 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAuthStatus(); 
+            // 메인 페이지 고유의 JS 로직은 여기에 추가됩니다.
+        });
+    </script>
+</body>
+</html>
+</body>
+</html>

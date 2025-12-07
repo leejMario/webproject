@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>캐릭터 갤러리 | 전략가의 전장</title>
+    <style>
+        /* 갤러리 CSS: 생략 (이전 코드를 사용하세요) */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a2e; color: #e0e0e0; margin: 0; padding: 0; line-height: 1.6; }
+        a { color: #8be9fd; text-decoration: none; transition: color 0.3s; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 15px 50px; background-color: #162447; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+        .logo a { font-size: 1.8em; font-weight: 900; color: #ff79c6; text-decoration: none; }
+        .main-nav ul { list-style: none; display: flex; gap: 30px; padding: 0; margin: 0; }
+        .gallery-container { max-width: 1200px; margin: 50px auto; padding: 0 20px; text-align: center; }
+        .action-links { margin-bottom: 30px; }
+        .action-links a { display: inline-block; padding: 10px 20px; margin: 0 10px; border-radius: 5px; font-weight: bold; transition: background-color 0.3s; }
+        .btn-create { background-color: #bd93f9; color: #1a1a2e; }
+        .btn-main { background-color: #44475a; color: #e0e0e0; }
+        .character-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .character-card { background-color: #282a36; border-radius: 10px; padding: 20px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); text-align: left; border-top: 5px solid #ff79c6; }
+        .char-image { width: 100%; height: 200px; background-color: #383a59; border-radius: 8px; object-fit: cover; border: 2px solid #6272a4; }
+        .char-name { font-size: 1.5em; font-weight: bold; color: #50fa7b; margin-bottom: 10px; border-bottom: 1px dashed #44475a; padding-bottom: 5px; }
+        .char-stats ul { list-style: none; padding: 0; margin: 0; }
+        .char-stats li { display: flex; justify-content: space-between; font-size: 0.95em; padding: 3px 0; }
+        .footer { text-align: center; padding: 30px; background-color: #162447; margin-top: 60px; font-size: 0.9em; color: #999; }
+        @media (max-width: 600px) { .header { padding: 15px 20px; } .main-nav { display: none; } .action-links a { display: block; margin: 10px 0; } }
+        /* ... (기존 CSS 유지) ... */
+
+        /* [추가/수정] 헤더 정렬 및 스타일 */
+        .header { 
+            display: flex; /* 요소들을 한 줄에 배치 */
+            justify-content: space-between; /* 양 끝 정렬 */
+            align-items: center; /* 수직 중앙 정렬 */
+            padding: 15px 40px; 
+            background-color: #162447; 
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); 
+        }
+
+        /* [추가] 사용자 상태 표시 영역 (.auth-status) 스타일 */
+        .auth-status a {
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 6px;
+            background-color: #bd93f9; /* 로그인 버튼 배경색 */
+            color: #1a1a2e;
+            transition: background-color 0.3s;
+            margin-left: 10px; /* 버튼 간격 */
+        }
+        /* 기존 메뉴 링크와의 구분을 위해 일반 링크 스타일 재정의 */
+        .auth-status a[href="character_creator.html"] {
+            background: none;
+            color: #e0e0e0;
+            padding: 8px 15px;
+        }
+        .auth-status a[href="character_creator.html"]:hover {
+            color: #ff79c6;
+        }
+
+        .auth-status a:hover {
+            background-color: #ff79c6;
+            color: #1a1a2e;
+        }
+        /* 사용자 이름 스타일 (로그인 상태) */
+        .auth-status span.username {
+            color: #f1fa8c; /* 사용자 이름 색상 */
+            font-size: 1.1em;
+            padding-right: 15px; 
+            display: inline-block;
+        }
+        /* ... (나머지 기존 CSS 유지) ... */        
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo"><a href="index.html">전략가의 전장 ♟️</a></div>
+        
+        <nav class="auth-status">
+            <a href="character_creator.html">캐릭터 제작소</a>
+            <a id="authLink" href="login.html" style="margin-left: 15px;">로그인</a>
+        </nav>
+    </header>
+
+    <main class="gallery-container">
+        <h1>⭐ 영웅 갤러리</h1>
+        <p class="subtitle">커뮤니티에서 제작된 다양한 영웅들의 스탯과 스킬을 확인하세요!</p>
+
+        <div class="action-links">
+            <a href="character_creator.html" class="btn-create">⚔️ 새 영웅 제작하기</a>
+            <a href="index.html" class="btn-main">🏠 메인 페이지로</a>
+        </div>
+
+        <section class="character-grid" id="characterGrid">
+            <div class="character-card">
+                <div class="char-image-container"><img src="placeholder-warrior.jpg" alt="아이언 가디언" class="char-image"></div>
+                <div class="char-name">아이언 가디언</div>
+                <div class="char-stats">
+                    <ul>
+                        <li>공격력 <span style="float:right">60</span></li><li>방어력 <span style="float:right">120</span></li>
+                        <li>속력 <span style="float:right">40</span></li><li>HP <span style="float:right">80</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="character-card">
+                <div class="char-image-container"><img src="placeholder-mage.jpg" alt="미스틱 위스퍼" class="char-image"></div>
+                <div class="char-name">미스틱 위스퍼</div>
+                <div class="char-stats">
+                    <ul>
+                        <li>공격력 <span style="float:right">150</span></li><li>방어력 <span style="float:right">30</span></li>
+                        <li>속력 <span style="float:right">70</span></li><li>HP <span style="float:right">50</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer"><p>&copy; 2025 전략가의 전장. All Rights Reserved.</p></footer>
+
+    <script>
+        // --- 1. updateAuthStatus 함수 정의 ---
+        const updateAuthStatus = () => {
+            const authLink = document.getElementById('authLink');
+            const authToken = localStorage.getItem('authToken');
+            const username = localStorage.getItem('username');
+
+            if (authLink) {
+                if (authToken && username) {
+                    // 로그인 상태: 사용자 이름과 로그아웃 버튼 표시
+                    const logoutButton = document.createElement('a');
+                    logoutButton.href = '#';
+                    logoutButton.textContent = '로그아웃';
+                    logoutButton.style.backgroundColor = '#ff5555';
+                    
+                    logoutButton.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        localStorage.removeItem('authToken');
+                        localStorage.removeItem('username');
+                        alert('로그아웃 되었습니다.');
+                        window.location.href = 'index.html'; 
+                    });
+                    
+                    const usernameSpan = document.createElement('span');
+                    usernameSpan.className = 'username';
+                    usernameSpan.textContent = `${username} 님`;
+
+                    const authStatusNav = authLink.parentNode;
+                    
+                    // 기존 '로그인' 링크를 DOM에서 제거
+                    authStatusNav.removeChild(authLink); 
+                    
+                    // 기존 메뉴 뒤에 사용자 이름과 로그아웃 버튼 추가
+                    // (스타일 유지를 위해 margin-left를 가진 빈 앵커 태그로 간격을 유지합니다)
+                    const spacerLink = document.createElement('a');
+                    spacerLink.style.marginLeft = '15px'; // HTML에서 설정한 간격 유지
+                    spacerLink.innerHTML = ''; // 빈 링크
+
+                    authStatusNav.appendChild(spacerLink); 
+                    authStatusNav.appendChild(usernameSpan);
+                    authStatusNav.appendChild(logoutButton);
+                    
+                } else {
+                    // 로그아웃 상태: '로그인' 링크 유지 (기본 HTML로 이미 설정됨)
+                    authLink.textContent = '로그인';
+                    authLink.href = 'login.html';
+                }
+            }
+        };
+
+        // --- 2. 페이지 로드 시 함수 호출 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAuthStatus(); 
+            
+            // 💡 [참고] 여기에 갤러리 데이터를 서버에서 불러오는 fetchGalleryData() 같은 로직을 추가해야 합니다.
+            // fetchGalleryData();
+        });
+    </script>
+</body>
+</html>
